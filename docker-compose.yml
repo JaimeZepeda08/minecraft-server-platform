@@ -1,0 +1,46 @@
+services:
+  mc-api:
+    build: api/
+    container_name: mc-api
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://user:pass@mc-db:5432/mc_db
+    depends_on:
+      mc-db:
+        condition: service_healthy
+    volumes:
+      - ./api:/app
+      - /var/run/docker.sock:/var/run/docker.sock # needed to create minecraft server containers
+
+  mc-client:
+    build: ./client
+    ports:
+      - "5001:5001"
+    environment:
+      BACKEND_URL: "http://mc-api:8000"
+    depends_on:
+      - mc-api
+
+  mc-db:
+    image: postgres:15
+    container_name: mc-db
+    restart: always
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: mc_db
+    ports:
+      - "5432:5432"             
+    volumes:
+      - mc-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d mc_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  mc-db:

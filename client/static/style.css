@@ -1,0 +1,44 @@
+.server-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.server-card {
+    background: white;
+    padding: 16px;
+    border-radius: 8px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.server-card h4 {
+    margin: 0;
+    font-size: 18px;
+    color: #333;
+}
+
+.server-card p {
+    margin: 0;
+    font-size: 14px;
+    color: #555;
+}
+
+.server-card button {
+    margin-top: auto;
+    align-self: flex-end;
+}
+
+.tier-badge {
+    display: inline-block;
+    background-color: #4caf50; /* green badge, adjust color per tier if desired */
+    color: white;
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+}

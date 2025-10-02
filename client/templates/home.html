@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>
+    Welcome {{ user.username }}
+    {% if user.tier %}
+        <span class="tier-badge">{{ user.tier.tier_name }}</span>
+    {% endif %}
+</h2>
+<a href="{{ url_for('create_server_page') }}">Create New Server</a>
+<h3>Your Servers:</h3>
+
+<div id="servers-list" class="server-cards">
+    {% for server in servers %}
+    <div class="server-card" id="server-{{ server.id }}">
+        <h4>{{ server.name }}</h4>
+        <p>Port: {{ server.port }}</p>
+        {% if server.world %}
+        <p>Seed: {{ server.world.seed or "N/A" }}</p>
+        <p>Mode: {{ server.world.game_mode }}</p>
+        <p>Max Players: {{ server.world.max_players }}</p>
+        <p>Cheats: {{ "Yes" if server.world.cheats_enabled else "No" }}</p>
+        {% endif %}
+        <button onclick="deleteServer('{{ server.id }}')">Delete</button>
+    </div>
+    {% else %}
+    <p id="no-servers">No servers yet.</p>
+    {% endfor %}
+</div>
+
+<script>
+async function deleteServer(serverId) {
+    const username = "{{ user.username }}";
+    const response = await fetch(`/server/${serverId}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username })
+    });
+
+    if (response.ok) {
+        document.getElementById(`server-${serverId}`).remove();
+        if (document.getElementById("servers-list").children.length === 0) {
+            document.getElementById("servers-list").innerHTML = "<p>No servers yet.</p>";
+        }
+    } else {
+        alert("Failed to delete server");
+    }
+}
+</script>
+{% endblock %}
